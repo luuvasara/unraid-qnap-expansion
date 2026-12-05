@@ -15,7 +15,7 @@ require "$P/include/qxp-status.php";
 $states = function ($s) { $o = []; foreach ($s['checks'] as $c) $o[$c[0]] = $c[1]; return $o; };
 $mk("$W/a"); putenv("DRIVEMAP_ROOT=$W/a");
 $s = qxp_collect();
-$is('measured unit: everything fine but the cabling', [$s['verdict'][0], $states($s)], ['warn', ['Card' => 'ok', 'Driver' => 'ok', 'PCIe links' => 'ok', 'PCIe errors' => 'ok', 'Drives' => 'ok', 'Cabling' => 'warn', 'Fans, LEDs, firmware' => 'info']]);
+$is('example unit: everything fine but the cabling', [$s['verdict'][0], $states($s)], ['warn', ['Card' => 'ok', 'Driver' => 'ok', 'PCIe links' => 'ok', 'PCIe errors' => 'ok', 'Drives' => 'ok', 'Cabling' => 'warn', 'Fans, LEDs, firmware' => 'info']]);
 @mkdir("$W/a/boot/config/plugins/qnap-expansion", 0755, true);
 file_put_contents("$W/a/boot/config/plugins/qnap-expansion/enclosures.json", '{"0000:01:00.0":[3,4,1,2]}');
 $is('cabling confirmed: all fine', qxp_collect()['verdict'], ['ok', 'The enclosure works: card, driver, links and drives are fine.']);

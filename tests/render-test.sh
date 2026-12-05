@@ -1,7 +1,7 @@
 #!/bin/bash
 # shellcheck disable=SC2015
 # The pages of the built package with Unraid's real stylesheets in headless Chrome: the Enclosures tab on a made-up server
-# with a TL-D1600S (the kit's enclosure fixture: the cabling, PCI ids, links and contents of a measured unit, invented
+# with a TL-D1600S (the kit's enclosure fixture: example host unraid-16bay-sata-jbod: cabling, PCI ids, links, twelve drives, invented
 # serials), in all four themes, and the About tab. OUT=<dir> keeps the screenshots. Workstation only.
 set -uo pipefail
 HERE=$(cd "$(dirname "$0")/.." && pwd); NAME=qnap-expansion
@@ -31,13 +31,13 @@ for theme in black white gray azure; do
   grep -q 'Cabling not confirmed' "$D" && grep -q 'Confirm cabling' "$D" && ok "$theme: cabling not confirmed, the form offers it" || bad "$theme: cabling"
   [ "$(grep -o 'full speed</td>' "$D" | wc -l)" = 5 ] && ok "$theme: five links at full speed" || bad "$theme: links: $(grep -o 'full speed</td>' "$D" | wc -l)"
   grep -q 'What the server can see of this enclosure' "$D" && ok "$theme: host notes" || bad "$theme: notes"
-  [ "$(grep -o 'class="enc-loc"' "$D" | wc -l)" = 13 ] && ok "$theme: a Locate button per drive" || bad "$theme: locate buttons"
+  [ "$(grep -o 'class="enc-loc"' "$D" | wc -l)" = 12 ] && ok "$theme: a Locate button per drive" || bad "$theme: locate buttons"
   shot "http://127.0.0.1:$port/?tab=1" "$OUT/$NAME-status-$theme.png"
   dom "http://127.0.0.1:$port/?tab=1" "$W/status-$theme.html"
   S=$W/status-$theme.html
   grep -q 'The enclosure works; some checks need a look.' "$S" && ok "$theme: Status verdict (cabling not confirmed yet)" || bad "$theme: verdict"
   grep -q 'QXP-1600eS-A1164 at 0000:01:00.0: PCIe switch with 4 SATA controllers' "$S" && grep -q 'standard ahci driver' "$S" && grep -q 'All 5 links run at the speed' "$S" && grep -q 'No PCIe errors counted' "$S" && ok "$theme: Status checks: card, driver, links, errors" || bad "$theme: status checks"
-  grep -q '13 drives in 16 bays' "$S" && grep -q 'no AHCI enclosure management' "$S" && ok "$theme: Status: drives, and what cannot be reached" || bad "$theme: status drives/notes"
+  grep -q '12 drives in 16 bays' "$S" && grep -q 'no AHCI enclosure management' "$S" && ok "$theme: Status: drives, and what cannot be reached" || bad "$theme: status drives/notes"
   shot "http://127.0.0.1:$port/?tab=3" "$OUT/$NAME-about-$theme.png"
   dom "http://127.0.0.1:$port/?tab=3" "$W/about-$theme.html"
   grep -q "$VER" "$W/about-$theme.html" && grep -q 'QNAP Expansion is by the QNAP Expansion project' "$W/about-$theme.html" && ok "$theme: About: version and project" || bad "$theme: About"

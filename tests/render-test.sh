@@ -1,7 +1,7 @@
 #!/bin/bash
 # shellcheck disable=SC2015
 # The pages of the built package with Unraid's real stylesheets in headless Chrome: the Enclosures tab on a made-up server
-# with a TL-D1600S (the kit's enclosure fixture: example host unraid-16bay-sata-jbod: cabling, PCI ids, links, twelve drives, invented
+# with a TL-D1600S (the kit's enclosure fixture: example host 16bay-sata-jbod: cabling, PCI ids, links, twelve drives, invented
 # serials), in all four themes, and the About tab. OUT=<dir> keeps the screenshots. Workstation only.
 set -uo pipefail
 HERE=$(cd "$(dirname "$0")/.." && pwd); NAME=qnap-expansion

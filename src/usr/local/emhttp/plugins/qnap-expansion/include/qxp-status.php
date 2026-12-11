@@ -6,7 +6,7 @@ require_once dirname(__DIR__) . '/kit/EnclosureView.php';
 
 function qxp_root(): string { return (string)(getenv('DRIVEMAP_ROOT') ?: ''); }
 
-/* ['units' => [unit + 'hw' => enclosure_hw()], 'candidates' => [...], 'checks' => [[title, ok|warn|fail|info, detail], ...], 'verdict' => [state, text]] */
+/* ['units' => [unit + 'hw' => enclosure_hw()], 'candidates' => [...], 'checks' => [[title, ok|warn|fail|info, detail (one fact per line), group], ...], 'verdict' => [state, text]] */
 function qxp_collect(): array {
   $root = qxp_root();
   $cab = rtrim($root, '/') . '/boot/config/plugins/qnap-expansion/enclosures.json';
@@ -33,10 +33,20 @@ function qxp_collect(): array {
     foreach (array_merge([['address' => $u['switch'], 'aer' => $u['hw']['switch_aer']]], $u['hw']['controllers']) as $c)
       foreach ($c['aer'] as $k => $x) if ($x) $errs[] = "{$c['address']} $k $x";
     $add("PCIe errors", $errs ? 'warn' : 'ok', $errs ? 'Errors counted since boot (AER): ' . implode(', ', $errs) . '. Correctable ones are fixed by the link itself; many of them point at a loose card or riser.' : 'No PCIe errors counted since boot (AER).');
-    $ports = []; $slow = [];
-    foreach ($u['hw']['controllers'] as $c) foreach ($c['ports'] as $p) { $ports[] = $p; if ($p['device'] !== '' && $p['limit'] !== '' && $p['speed'] !== $p['limit']) $slow[] = ($p['bay'] ?: $p['device']) . " {$p['speed']} of {$p['limit']}"; }
-    $drives = count(array_filter($u['bays'], function ($b) { return $b['device'] !== ''; }));
-    $add("Drives", $slow ? 'warn' : 'ok', "$drives drives in " . count($u['bays']) . ' bays' . ($u['unplaced'] ? ', ' . count($u['unplaced']) . ' on the card without a bay' : '') . '. ' . ($slow ? 'SATA links below the port\'s speed: ' . implode(', ', $slow) . '.' : 'Every SATA link runs at the port\'s full speed.'));
+    $slow = []; $speeds = []; $open = 0;
+    foreach ($u['hw']['controllers'] as $c) foreach ($c['ports'] as $p) {
+      if ($p['device'] === '') continue;
+      if (enclosure_port_slow($p)) $slow[] = ($p['bay'] ?: $p['device']) . " {$p['speed']} of {$p['limit']}";
+      if ($p['limit'] === null) $open++;
+      if ($p['speed'] !== '') $speeds[$p['speed']] = true;
+    }
+    $gone = enclosure_gone_advice($u['bays']);
+    $lines = [enclosure_counts_text($u) . ($u['unplaced'] ? ', ' . count($u['unplaced']) . ' on the card without a bay' : '') . '.'];
+    foreach ($gone as $l) $lines[] = $l;
+    if ($slow) $lines[] = 'SATA links below the port\'s top speed: ' . implode(', ', $slow) . '. A slower link often means a worn cable or a loose drive.';
+    elseif ($open) $lines[] = 'The drives\' SATA links run at ' . implode(', ', array_keys($speeds)) . '. The ports do not report their top speed (the kernel shows "<unknown>"), so the links are not compared with it.';
+    else $lines[] = 'Every SATA link runs at the port\'s full speed.';
+    $add("Drives", ($gone || $slow) ? 'warn' : 'ok', implode("\n", $lines));
     $mapped = $u['cabling'] && $u['ports_known'];
     $add("Cabling", $u['confirmed'] ? 'ok' : 'warn', !$mapped ? 'The bays of this profile are not mapped.' : ($u['confirmed'] ? 'Confirmed: every drive is shown in its bay.'
       : 'Not confirmed: the bays follow the unit the profile was measured on. Confirm it on the Enclosures tab with Locate.'));
@@ -64,7 +74,7 @@ function qxp_render(array $s): string {
   foreach ($groups as $g => $list) {
     $o .= '<div class="qxp-scroll"><table class="unraid qxp-t qxp-checks"><caption class="qxp-cap">' . $h("$g: what was checked") . '</caption><thead><tr><th scope="col">Check</th><th scope="col">Result</th><th scope="col">Details</th></tr></thead><tbody>';
     foreach ($list as [$t, $st, $d])
-      $o .= '<tr><th scope="row">' . $h($t) . '</th><td class="qxp-nowrap"><i class="fa ' . $icon[$st] . '" aria-hidden="true"></i> ' . $word[$st] . '</td><td>' . $h($d) . '</td></tr>';
+      $o .= '<tr><th scope="row">' . $h($t) . '</th><td class="qxp-nowrap"><i class="fa ' . $icon[$st] . '" aria-hidden="true"></i> ' . $word[$st] . '</td><td>' . nl2br($h($d), false) . '</td></tr>';
     $o .= "</tbody></table></div>\n";
   }
   foreach ($s['units'] as $u) {
@@ -73,11 +83,11 @@ function qxp_render(array $s): string {
     foreach ($u['hw']['controllers'] as $c) {
       $l = null; foreach ($u['links'] as $x) if ($x['to'] === $c['address']) $l = $x;
       $aer = implode(' / ', array_map(function ($x) { return $x === null ? '-' : (string)$x; }, $c['aer']));
-      $ports = $c['ports'] ?: [['port_no' => '', 'ata' => '', 'speed' => 'no link', 'limit' => '', 'bay' => '', 'device' => '', 'rev' => '']];
+      $ports = $c['ports'] ?: [['port_no' => '', 'ata' => '', 'speed' => '', 'limit' => null, 'bay' => '', 'device' => '', 'gone' => false, 'rev' => '']];
       foreach ($ports as $i => $p) {
         $o .= '<tr>' . ($i === 0 ? '<th scope="rowgroup" rowspan="' . count($ports) . '">' . $h(($l['name'] ?? "Controller {$c['n']}") . "\n{$c['address']}") . '</th><td rowspan="' . count($ports) . '">' . $h($c['driver'] ?: 'none')
               . '</td><td rowspan="' . count($ports) . '">' . $h($l ? enclosure_link_text($l['speed'], $l['width']) : '') . '</td><td rowspan="' . count($ports) . '" title="correctable / non-fatal / fatal">' . $h($aer) . '</td>' : '')
-            . '<td>' . $h($p['port_no'] !== '' ? "{$p['port_no']} ({$p['ata']})" : '-') . '</td><td>' . $h($p['speed']) . '</td><td>' . $h($p['bay'] ?: '-') . '</td><td>' . $h($p['device'] ?: '-') . '</td><td>' . $h($p['rev'] ?: '-') . '</td></tr>';
+            . '<td>' . $h($p['port_no'] !== '' ? "{$p['port_no']} ({$p['ata']})" : '-') . '</td><td>' . $h($p['speed'] !== '' ? $p['speed'] : 'no link') . '</td><td>' . $h($p['bay'] ?: '-') . '</td><td>' . $h($p['device'] ?: ($p['gone'] ? 'drive gone' : '-')) . '</td><td>' . $h($p['rev'] ?: '-') . '</td></tr>';
       }
     }
     $o .= "</tbody></table></div>\n";

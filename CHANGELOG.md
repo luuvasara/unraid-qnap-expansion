@@ -2,6 +2,13 @@
 
 Copied by the build from the <CHANGES> block of qnap-expansion.plg; edit the .plg, not this file.
 
+## 2026.12.11b
+- A bay whose drive went away while the server ran (taken out, or it stopped answering) now shows as "drive gone" instead of empty, with the time the kernel let go of it. The Status tab counts it ("8 drives in 16 bays; 4 bays lost their drive since the server started") and says what to do if it was not on purpose. If you removed the drive, the note clears at the next reboot.
+- Status no longer reports "SATA links below the port's speed" when the ports do not report their top speed (most do not); it says the links are not compared instead. A port that does report its top speed is still compared.
+- The ports table shows the bay of every port, also of empty bays and of drives that went away (it showed "-").
+- Status details show one fact per line.
+- Shared plugin kit updated (7f5d8d3).
+
 ## 2026.12.11a
 - The plugin file names its issue tracker (support=), so the Plugins page can link to it.
 - The package carries its description: installing it now shows what the plugin is for under "PACKAGE DESCRIPTION:" instead of an empty heading.

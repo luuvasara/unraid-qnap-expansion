@@ -53,6 +53,22 @@ dom "http://127.0.0.1:$port/?tab=2" "$W/dom-confirmed.html"
 grep -q 'Cabling confirmed' "$W/dom-confirmed.html" && grep -q 'Save cabling' "$W/dom-confirmed.html" && ok "after saving: cabling confirmed" || bad "confirmed view"
 shot "http://127.0.0.1:$port/?tab=2" "$OUT/$NAME-enclosures-confirmed-black.png"
 curl -s -d action=locate -d dev=sdj "http://127.0.0.1:$port/plugins/$NAME/kit/enclosures.php" | grep -q '"confirm":true' && ok "endpoint: Locate asks before spinning up a drive in standby" || bad "endpoint locate standby"
+# four drives taken out while the server ran: their ports keep a link (as the empty ones do) and the kernel's error record shows
+# the drop; no port reports its top speed (example data, 2026-12-11)
+G=$HERE/tests/.work/server-gone; rm -rf "$G"; mkdir -p "$G"
+for f in enclosure-fixture enclosure-state-fixture enclosure-gone-fixture; do php "$HERE/kit/render/$f.php" "$G" || bad "fixture $f"; done
+for theme in black white; do
+  web=$W/web-gone-$theme; stage_web "$web" || exit 1; port=$(free_port)
+  DRIVEMAP_ROOT=$G start_harness "$web" "$port" "$theme" "Status=QnapExpansionStatus,Enclosures=QnapExpansionEnclosures"
+  shot "http://127.0.0.1:$port/?tab=2" "$OUT/$NAME-enclosures-gone-$theme.png"; dom "http://127.0.0.1:$port/?tab=2" "$W/gone-enc-$theme.html"
+  shot "http://127.0.0.1:$port/?tab=1" "$OUT/$NAME-status-gone-$theme.png"; dom "http://127.0.0.1:$port/?tab=1" "$W/gone-status-$theme.html"
+  D=$W/gone-enc-$theme.html; S=$W/gone-status-$theme.html
+  grep -q 'aria-label="HDD1: No drive answers. A drive was on this port (ata32) until 2026-11-23 ' "$D" && grep -q 'aria-label="HDD3: empty"' "$D" && ok "$theme gone: a gone bay says what is proven, an empty bay stays empty" || bad "$theme gone: bay labels"
+  grep -q 'HDD1, HDD6, HDD9, HDD10: no drive answers any more.' "$D" && grep -q 'If you removed them, nothing is wrong' "$D" && ok "$theme gone: the Enclosures tab explains" || bad "$theme gone: Enclosures note"
+  grep -q '8 drives in 16 bays; 4 bays lost their drive since the server started.' "$S" && grep -q 'so the links are not compared with it' "$S" && ! grep -q 'below the port' "$S" && ok "$theme gone: Status counts, no speed finding without a known top speed" || bad "$theme gone: Status drives"
+  grep -q '<td>HDD3</td><td>-</td>' "$S" && grep -q '<td>HDD1</td><td>drive gone</td>' "$S" && ok "$theme gone: ports table bays from the cabling" || bad "$theme gone: ports table"
+  if grep -E "PHP (Warning|Fatal|Parse|Notice|Deprecated)" "$web.log" | head -5; then bad "$theme gone: PHP errors"; fi
+done
 # no enclosure: the empty state
 E=$HERE/tests/.work/server-empty; rm -rf "$E"; mkdir -p "$E/sys/bus/pci/devices"
 web=$W/web-empty; stage_web "$web" || exit 1; port=$(free_port)

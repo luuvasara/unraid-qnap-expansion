@@ -2,12 +2,12 @@
 <!DOCTYPE PLUGIN [
   <!ENTITY name    "qnap-expansion">
   <!ENTITY author  "QNAP Expansion project">
-  <!ENTITY version "2026.12.11b">
+  <!ENTITY version "2026.12.11c">
   <!ENTITY gitURL  "https://raw.githubusercontent.com/luuvasara/unraid-qnap-expansion/main">
   <!ENTITY pluginURL "&gitURL;/qnap-expansion.plg">
   <!ENTITY pkg     "qnap-expansion-&version;-x86_64-1.txz">
   <!ENTITY pkgURL  "&gitURL;/packages/&pkg;">
-  <!ENTITY md5     "eaea6df9f6ec631530bc50ab5ff040a5">
+  <!ENTITY md5     "c3c7765e7256cd159a0081a64c54ccb2">
 ]>
 <!-- QNAP Expansion: support for the QNAP TL-D1600S JBOD enclosure on its QXP card, from the enclosure profile of the plugin kit.
      No daemon, no driver, no background job: the pages read Unraid's own state and sysfs when they are opened.
@@ -15,6 +15,9 @@
 <PLUGIN name="&name;" author="&author;" version="&version;" min="6.12.0" launch="Utilities/QnapExpansion" icon="qnap-expansion.png" pluginURL="&pluginURL;" support="https://github.com/luuvasara/unraid-qnap-expansion/issues">
 
 <CHANGES>
+###2026.12.11c
+- Status: when the card or the kernel does not report PCIe error counters, the "PCIe errors" check no longer says "No PCIe errors counted"; it says the counters are not available for this card and that there is nothing to do.
+- After updating, nothing needs restarting.
 ###2026.12.11b
 - A bay whose drive went away while the server ran (taken out, or it stopped answering) now shows as "drive gone" instead of empty, with the time the kernel let go of it. The Status tab counts it ("8 drives in 16 bays; 4 bays lost their drive since the server started") and says what to do if it was not on purpose. If you removed the drive, the note clears at the next reboot.
 - Status no longer reports "SATA links below the port's speed" when the ports do not report their top speed (most do not); it says the links are not compared instead. A port that does report its top speed is still compared.

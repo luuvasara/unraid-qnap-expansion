@@ -29,10 +29,10 @@ function qxp_collect(): array {
     $down = array_filter($u['links'], function ($l) { return $l['state'] !== 'ok'; });
     $add("PCIe links", $down ? 'warn' : 'ok', $down ? implode('; ', array_map(function ($l) { return "{$l['name']}: " . enclosure_link_text($l['speed'], $l['width']) . ' of ' . enclosure_link_text($l['want_speed'], $l['want_width']) . " ({$l['state']})"; }, $down)) . '.'
       : 'All ' . count($u['links']) . ' links run at the speed and width both ends can do (card: ' . enclosure_link_text($u['links'][0]['speed'] ?? null, $u['links'][0]['width'] ?? null) . ').');
-    $errs = [];
+    $errs = []; $read = 0;
     foreach (array_merge([['address' => $u['switch'], 'aer' => $u['hw']['switch_aer']]], $u['hw']['controllers']) as $c)
-      foreach ($c['aer'] as $k => $x) if ($x) $errs[] = "{$c['address']} $k $x";
-    $add("PCIe errors", $errs ? 'warn' : 'ok', $errs ? 'Errors counted since boot (AER): ' . implode(', ', $errs) . '. Correctable ones are fixed by the link itself; many of them point at a loose card or riser.' : 'No PCIe errors counted since boot (AER).');
+      foreach ($c['aer'] as $k => $x) { if ($x !== null) $read++; if ($x) $errs[] = "{$c['address']} $k $x"; }
+    $add("PCIe errors", $errs ? 'warn' : ($read ? 'ok' : 'info'), $errs ? 'Errors counted since boot (AER): ' . implode(', ', $errs) . '. Correctable ones are fixed by the link itself; many of them point at a loose card or riser.' : ($read ? 'No PCIe errors counted since boot (AER).' : 'PCIe error counters (AER) are not available for this card: the device does not report them. Nothing to do.'));
     $slow = []; $speeds = []; $open = 0;
     foreach ($u['hw']['controllers'] as $c) foreach ($c['ports'] as $p) {
       if ($p['device'] === '') continue;

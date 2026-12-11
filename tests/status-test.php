@@ -27,6 +27,18 @@ file_put_contents("$W/b/sys/bus/pci/devices/0000:03:00.0/aer_dev_correctable", "
 $s = qxp_collect(); $st = $states($s);
 $is('no driver, a trained-down card and AER errors are found', [$s['verdict'][0], $st['Driver'], $st['PCIe links'], $st['PCIe errors']], ['fail', 'fail', 'warn', 'warn']);
 $is('the details name them', [strpos($s['checks'][1][2], '0000:04:00.0 (no driver)') !== false, strpos($s['checks'][2][2], 'Card to slot: 5 GT/s x4 of 8 GT/s x8') !== false, strpos($s['checks'][3][2], '0000:03:00.0 correctable 12') !== false], [true, true, true]);
+// counters that cannot be read are not "no errors": none readable -> info with its own wording; some readable -> counted on the readable ones
+$mk("$W/n"); putenv("DRIVEMAP_ROOT=$W/n");
+$s = qxp_collect(); $okTxt = $detail($s, 'PCIe errors');
+foreach (glob("$W/n/sys/bus/pci/devices/*/aer_dev_*") as $f) unlink($f);
+$s = qxp_collect();
+$is('AER counters not readable: not "ok"', [$states($s)['PCIe errors'], strpos($detail($s, 'PCIe errors'), 'No PCIe errors counted') === false], ['info', true]);
+$is('AER counters not readable: the text says what it means and what to do', $detail($s, 'PCIe errors'), 'PCIe error counters (AER) are not available for this card: the device does not report them. Nothing to do.');
+$is('AER counters readable and zero: ok, unchanged text', $okTxt, 'No PCIe errors counted since boot (AER).');
+$mk("$W/m"); putenv("DRIVEMAP_ROOT=$W/m");
+$one = glob("$W/m/sys/bus/pci/devices/*/aer_dev_*"); unlink($one[0]);
+$s = qxp_collect();
+$is('AER counters: some readable and zero stays ok', $states($s)['PCIe errors'], 'ok');
 // 2026-12-11: four drives taken out while the server ran (their ports keep a link, as the empty ones do); ports that do not report their top speed
 $mk("$W/g", [], true); putenv("DRIVEMAP_ROOT=$W/g");
 $s = qxp_collect(); $dd = explode("\n", $detail($s, 'Drives'));

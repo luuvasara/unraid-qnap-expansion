@@ -2,6 +2,9 @@
 
 Copied by the build from the <CHANGES> block of qnap-expansion.plg; edit the .plg, not this file.
 
+## 2026.12.13a
+- The same plugin as 2026.12.11c. This version publishes 2026.12.11a to 2026.12.11c (below) in one update; they were not released on their own.
+- After updating, nothing needs restarting.
 ## 2026.12.11c
 - Status: when the card or the kernel does not report PCIe error counters, the "PCIe errors" check no longer says "No PCIe errors counted"; it says the counters are not available for this card and that there is nothing to do.
 - After updating, nothing needs restarting.

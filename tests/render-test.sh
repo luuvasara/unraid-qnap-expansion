@@ -41,7 +41,7 @@ for theme in black white gray azure; do
   shot "http://127.0.0.1:$port/?tab=3" "$OUT/$NAME-about-$theme.png"
   dom "http://127.0.0.1:$port/?tab=3" "$W/about-$theme.html"
   grep -q "$VER" "$W/about-$theme.html" && grep -q 'QNAP Expansion is by the QNAP Expansion project' "$W/about-$theme.html" && ok "$theme: About: version and project" || bad "$theme: About"
-  if grep -E "PHP (Warning|Fatal|Parse|Notice|Deprecated)" "$web.log" | head -5; then bad "$theme: PHP errors"; fi
+  if grep -m 5 -E "PHP (Warning|Fatal|Parse|Notice|Deprecated)" "$web.log"; then bad "$theme: PHP errors"; fi
 done
 # the endpoint: POST only, read-only answers, a cabling saved into the plugin's flash dir of the made-up server
 port=$(cat "$W/port-black")
@@ -67,7 +67,7 @@ for theme in black white; do
   grep -q 'HDD1, HDD6, HDD9, HDD10: no drive answers any more.' "$D" && grep -q 'If you removed them, nothing is wrong' "$D" && ok "$theme gone: the Enclosures tab explains" || bad "$theme gone: Enclosures note"
   grep -q '8 drives in 16 bays; 4 bays lost their drive since the server started.' "$S" && grep -q 'so the links are not compared with it' "$S" && ! grep -q 'below the port' "$S" && ok "$theme gone: Status counts, no speed finding without a known top speed" || bad "$theme gone: Status drives"
   grep -q '<td>HDD3</td><td>-</td>' "$S" && grep -q '<td>HDD1</td><td>drive gone</td>' "$S" && ok "$theme gone: ports table bays from the cabling" || bad "$theme gone: ports table"
-  if grep -E "PHP (Warning|Fatal|Parse|Notice|Deprecated)" "$web.log" | head -5; then bad "$theme gone: PHP errors"; fi
+  if grep -m 5 -E "PHP (Warning|Fatal|Parse|Notice|Deprecated)" "$web.log"; then bad "$theme gone: PHP errors"; fi
 done
 # no enclosure: the empty state
 E=$HERE/tests/.work/server-empty; rm -rf "$E"; mkdir -p "$E/sys/bus/pci/devices"

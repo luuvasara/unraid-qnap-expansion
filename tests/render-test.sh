@@ -40,7 +40,7 @@ for theme in black white gray azure; do
   grep -q '12 drives in 16 bays' "$S" && grep -q 'no AHCI enclosure management' "$S" && ok "$theme: Status: drives, and what cannot be reached" || bad "$theme: status drives/notes"
   shot "http://127.0.0.1:$port/?tab=3" "$OUT/$NAME-about-$theme.png"
   dom "http://127.0.0.1:$port/?tab=3" "$W/about-$theme.html"
-  grep -q "$VER" "$W/about-$theme.html" && grep -q 'QNAP Expansion is by the QNAP Expansion project' "$W/about-$theme.html" && ok "$theme: About: version and project" || bad "$theme: About"
+  grep -q "$VER" "$W/about-$theme.html" && grep -q 'QNAP Expansion is by luuvasara\.' "$W/about-$theme.html" && ! grep -q 'is by the luuvasara' "$W/about-$theme.html" && ok "$theme: About: version and author (QNAP Expansion is by luuvasara.)" || bad "$theme: About"
   if grep -m 5 -E "PHP (Warning|Fatal|Parse|Notice|Deprecated)" "$web.log"; then bad "$theme: PHP errors"; fi
 done
 # the endpoint: POST only, read-only answers, a cabling saved into the plugin's flash dir of the made-up server

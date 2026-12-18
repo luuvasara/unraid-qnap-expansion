@@ -2,6 +2,10 @@
 
 Copied by the build from the <CHANGES> block of qnap-expansion.plg; edit the .plg, not this file.
 
+## 2026.12.18a
+- QNAP Expansion is now part of QNAP Hardware: its Status checks are in the Hardware tab of QNAP Hardware, and Locate and the cabling confirmation are on its Overview tab. Install QNAP Hardware 2026.12.18a or newer: it takes over the cabling confirmed here and removes this plugin. The settings folder /boot/config/plugins/qnap-expansion/ stays on the flash.
+- This plugin keeps working until then; this is its last version.
+- The plugin file names luuvasara as its author. Shared plugin kit updated (f4ff77f).
 ## 2026.12.13a
 - The same plugin as 2026.12.11c. This version publishes 2026.12.11a to 2026.12.11c (below) in one update; they were not released on their own.
 - After updating, nothing needs restarting.

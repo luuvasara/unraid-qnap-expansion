@@ -10,11 +10,5 @@
   <License>GPL-2.0</License>
   <ReadMe>https://github.com/luuvasara/unraid-qnap-expansion#readme</ReadMe>
   <ExtraSearchTerms>qnap tl-d1600s qxp jbod enclosure bay locate asm1164</ExtraSearchTerms>
-  <Overview>Support for the QNAP TL-D1600S JBOD enclosure on its QXP-1600eS-A1164 card.
-
-- Status: the card, its driver, PCIe links and error counters, each drive's SATA link, and the cabling.
-- Enclosures: a front view with the drive in each bay and its state as Unraid last read it; no drive is woken.
-- Locate: flashes a drive's activity light by reading it, to find it in its bay.
-
-For the live overview, temperature history and a hardware inventory, install the companion plugin, QNAP Hardware.</Overview>
+  <Overview>QNAP Expansion is now part of QNAP Hardware, which shows everything the server can see of the QNAP TL-D1600S JBOD enclosure: the card checks, Locate and the cabling confirmation are there now. Installing QNAP Hardware takes over the cabling confirmed here and removes this plugin.</Overview>
 </Plugin>

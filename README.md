@@ -2,14 +2,11 @@
 
 # QNAP Expansion: an Unraid plugin for the QNAP TL-D1600S JBOD enclosure
 
-Checks the enclosure's QXP card, shows each drive in its bay, and finds a drive with Locate.
-
-## Companion plugin
-
-**[QNAP Hardware](https://github.com/luuvasara/unraid-qnap-hardware)** adds the live overview of the enclosure, bay labels on the Main page, temperature history, a hardware inventory with known issues and firmware, and a hardware report.
-This plugin works on its own; both read the same enclosure profile and share the confirmed cabling.
+QNAP Expansion is now part of **[QNAP Hardware](https://github.com/luuvasara/unraid-qnap-hardware)**, which shows everything the server can see of the enclosure, with the card checks, Locate and the cabling confirmation from this plugin. Installing QNAP Hardware takes over the cabling confirmed here and removes this plugin.
 
 [![Overview of QNAP Hardware](https://raw.githubusercontent.com/luuvasara/unraid-qnap-hardware/main/docs/screenshots/qnap-hardware-overview-black.png)](https://github.com/luuvasara/unraid-qnap-hardware)
+
+The rest of this page describes the last version of QNAP Expansion, 2026.12.18a.
 
 ## What it does
 

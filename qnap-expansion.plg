@@ -1,13 +1,13 @@
 <?xml version='1.0' standalone='yes'?>
 <!DOCTYPE PLUGIN [
   <!ENTITY name    "qnap-expansion">
-  <!ENTITY author  "QNAP Expansion project">
-  <!ENTITY version "2026.12.13a">
+  <!ENTITY author  "luuvasara">
+  <!ENTITY version "2026.12.18a">
   <!ENTITY gitURL  "https://raw.githubusercontent.com/luuvasara/unraid-qnap-expansion/main">
   <!ENTITY pluginURL "&gitURL;/qnap-expansion.plg">
   <!ENTITY pkg     "qnap-expansion-&version;-x86_64-1.txz">
   <!ENTITY pkgURL  "&gitURL;/packages/&pkg;">
-  <!ENTITY md5     "8af29dae0448ab5e5f7b59708562da65">
+  <!ENTITY md5     "28a4bef51b617793f4da15cd06a72188">
 ]>
 <!-- QNAP Expansion: support for the QNAP TL-D1600S JBOD enclosure on its QXP card, from the enclosure profile of the plugin kit.
      No daemon, no driver, no background job: the pages read Unraid's own state and sysfs when they are opened.
@@ -15,6 +15,10 @@
 <PLUGIN name="&name;" author="&author;" version="&version;" min="6.12.0" launch="Utilities/QnapExpansion" icon="qnap-expansion.png" pluginURL="&pluginURL;" support="https://github.com/luuvasara/unraid-qnap-expansion/issues">
 
 <CHANGES>
+###2026.12.18a
+- QNAP Expansion is now part of QNAP Hardware: its Status checks are in the Hardware tab of QNAP Hardware, and Locate and the cabling confirmation are on its Overview tab. Install QNAP Hardware 2026.12.18a or newer: it takes over the cabling confirmed here and removes this plugin. The settings folder /boot/config/plugins/qnap-expansion/ stays on the flash.
+- This plugin keeps working until then; this is its last version.
+- The plugin file names luuvasara as its author. Shared plugin kit updated (f4ff77f).
 ###2026.12.13a
 - The same plugin as 2026.12.11c. This version publishes 2026.12.11a to 2026.12.11c (below) in one update; they were not released on their own.
 - After updating, nothing needs restarting.
@@ -77,7 +81,14 @@ done
 <INLINE>
 MODE=; OLD=
 read -r MODE OLD 2&gt;/dev/null &lt;/var/run/&name;/install-from
-FIRST_RUN="Utilities, QNAP Expansion: Status checks the card, Enclosures shows each drive in its bay. Install QNAP Hardware too for the live overview and history." \
+if [ "$MODE" != boot ]; then
+  if [ -L /var/log/plugins/qnap-hardware.plg ]; then
+    echo "QNAP Expansion is now part of QNAP Hardware, which is installed here: QNAP Hardware 2026.12.18a or newer removes this plugin at its next update or the next start of the server. You can also remove it on the Plugins page now."
+  else
+    echo "QNAP Expansion is now part of QNAP Hardware. Install QNAP Hardware (Apps, or https://github.com/luuvasara/unraid-qnap-hardware): it takes over the cabling confirmed here and removes this plugin."
+  fi
+fi
+FIRST_RUN="Utilities, QNAP Expansion: Status checks the card, Enclosures shows each drive in its bay. QNAP Expansion is now part of QNAP Hardware; install QNAP Hardware to get all of it in one plugin." \
   /usr/local/emhttp/plugins/&name;/kit/install-notes.sh "&version;" "$MODE" "$OLD" || true
 rm -f /var/run/&name;/install-from
 exit 0
